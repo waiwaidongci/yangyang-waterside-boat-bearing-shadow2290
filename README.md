@@ -29,6 +29,21 @@ docker compose down
 
 Compose 默认绑定本机端口 20014，可用 `API_PORT` 覆盖。`SEARCH_DB` 指定本地 SQLite 路径，容器默认使用 `/data/service.sqlite3`。`docker compose down` 保留命名卷。容器内 CLI 和 HTTP 共享该卷。新库演示前可用 `docker compose exec api python3 -m service --db /data/second-demo.sqlite3 demo` 显式选择另一份数据库。
 
+## 尾轴试台：标定谱复测
+
+在现有动作服务上新增了标定谱复测：机务员从当前诊断选一帧读数，带上表的刻度（细表 1、粗表 100）
+和试台标定卡开单；服务按各块表独立四舍五入核对 8 条谱线与总表，列出全部相符卡，
+并在最多 8 张卡、12 个测点与轮机长限定接线次数内合成可照着走的亮灭决策单，
+按船厂加权总接线数与轮机长最慢趟次数做帕累托选单，支持并发首胜、报灯号幂等、
+重启恢复与多单帧隔离。完整口径与字段见 [标定谱复测说明](docs/CALIBRATION.md)，
+可执行样例见 [examples/calibration-retest.http](examples/calibration-retest.http)。
+
+```sh
+python3 -m unittest tests.test_calibration -v
+python3 -m service --db state/cal-demo.sqlite3 demo --scenario fixtures/calibration-retest.json
+python3 -m service --db state/cal-demo.sqlite3 actions | grep calibration
+```
+
 ## 目录结构
 
 ```text
@@ -48,8 +63,11 @@ service/             业务服务包
     live_sources.py    Keep an ordered live feed with quarantined payloads and source binding epochs.
     strategy.py        Decision inputs, operator previews, and the service-specific policy.
     workflow.py        Wire the operator's actions to publication, input, and exposure transactions.
-tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+    calibration_core.py  标定谱复测纯规则：独立舍入匹配、精确帕累托判定树与选单
+    calibration.py       标定卡/帧收件箱、复测单持久化、报灯首胜与幂等动作
+  calibration.py      标定谱复测的便捷导入出口
+tests/               领域规则、持久化、HTTP 与 CLI 的回归测试（含 test_calibration.py）
+fixtures/            演示步骤及可复用业务示例输入（含 calibration-retest.json）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建

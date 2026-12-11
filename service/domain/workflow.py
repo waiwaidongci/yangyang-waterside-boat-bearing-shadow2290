@@ -1,5 +1,5 @@
 """Wire the operator's actions to publication, input, and exposure transactions."""
-from . import dispatch, editions, events, live_sources, strategy
+from . import calibration, dispatch, editions, events, live_sources, strategy
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     live_sources.configure(db)
     dispatch.configure(db)
     events.configure(db)
+    calibration.configure(db)
 
 
 def publish(db, data):
@@ -66,7 +67,49 @@ ACTIONS = {
     'unresolved-feedback': lambda db, data: events.unresolved(db, data, strategy),
     'sample-outcomes': lambda db, data: events.sample(db, data, strategy),
 }
+
+# Calibration-spectrum retest for the tail-shaft test bench.  Canonical names
+# follow the existing kebab-case action convention; the aliases keep the same
+# handlers reachable under the vocabulary used in the operating brief.
+CALIBRATION_ACTIONS = {
+    'calibration-match': calibration.match_action,
+    'match-calibration-cards': calibration.match_action,
+    'calibration-diagnose': calibration.diagnose_action,
+    'diagnose-calibration-frame': calibration.diagnose_action,
+    'current-calibration-diagnosis': calibration.current_diagnosis,
+    'diagnose-current-calibration': calibration.current_diagnosis,
+    'latest-calibration-diagnosis': calibration.current_diagnosis,
+    'calibration-retest-preview': calibration.preview_action,
+    'preview-calibration-retest': calibration.preview_action,
+    'plan-calibration-retest': calibration.preview_action,
+    'receive-calibration-frame': calibration.receive_frame,
+    'ingest-calibration-frame': calibration.receive_frame,
+    'list-calibration-frames': calibration.list_frames,
+    'get-calibration-frame': calibration.get_frame,
+    'current-calibration-frames': calibration.list_frames,
+    'register-calibration-cards': calibration.register_cards,
+    'put-calibration-cards': calibration.register_cards,
+    'list-calibration-cards': calibration.list_cards,
+    'create-calibration-retest-order': calibration.create_order,
+    'open-calibration-retest': calibration.create_order,
+    'create-retest-order': calibration.create_order,
+    'issue-calibration-retest': calibration.create_order,
+    'get-calibration-retest-order': calibration.get_order,
+    'read-calibration-order': calibration.get_order,
+    'get-retest-order': calibration.get_order,
+    'list-calibration-retest-orders': calibration.list_orders,
+    'report-calibration-lamp': calibration.report_lamp,
+    'submit-calibration-lamp': calibration.report_lamp,
+    'record-calibration-lamp': calibration.report_lamp,
+    'report-lamp': calibration.report_lamp,
+}
+ACTIONS.update(CALIBRATION_ACTIONS)
+
 if strategy.SHADOW:
     ACTIONS['mirror-search-query'] = lambda db, data: dispatch.mirror(db, data, strategy)
 
 REPLAY_ACTIONS = {strategy.ACTIONS[action] for action in ('stage', 'publish', 'bind', 'observe', 'feedback')}
+REPLAY_ACTIONS.update({
+    'receive-calibration-frame', 'register-calibration-cards',
+    'create-calibration-retest-order', 'report-calibration-lamp',
+})

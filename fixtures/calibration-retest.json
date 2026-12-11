@@ -1,0 +1,155 @@
+[
+  {
+    "action": "register-calibration-cards",
+    "data": {
+      "bench_id": "stern-shaft",
+      "cards": [
+        {"id": "common", "frequency": 65,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 1, "q1": 1, "q2": 1, "q3": 1}},
+        {"id": "rare1", "frequency": 5,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 0, "q1": 0, "q2": 0, "q3": 0}},
+        {"id": "rare2", "frequency": 5,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 0, "q1": 0, "q2": 0, "q3": 1}},
+        {"id": "rare3", "frequency": 5,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 0, "q1": 0, "q2": 1, "q3": 0}},
+        {"id": "rare4", "frequency": 5,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 0, "q1": 0, "q2": 1, "q3": 1}},
+        {"id": "rare5", "frequency": 5,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 0, "q1": 1, "q2": 0, "q3": 0}},
+        {"id": "rare6", "frequency": 5,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 0, "q1": 1, "q2": 0, "q3": 1}},
+        {"id": "rare7", "frequency": 5,
+         "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+         "lamps": {"pa": 0, "q1": 1, "q2": 1, "q3": 0}}
+      ]
+    },
+    "expect": {"registered": ["common", "rare1", "rare2", "rare3", "rare4", "rare5", "rare6", "rare7"], "count": 8}
+  },
+  {
+    "action": "calibration-match",
+    "data": {
+      "scale": 100,
+      "lines": [1, 1, 1, 1, 1, 1, 1, 1],
+      "total": 12,
+      "card_ids": ["common", "rare1", "rare2", "rare3", "rare4", "rare5", "rare6", "rare7"]
+    },
+    "expect": {"match_count": 8, "energy_anomaly": false, "verdict": "rounding_explained"}
+  },
+  {
+    "action": "create-calibration-retest-order",
+    "data": {
+      "order_id": "rt-example",
+      "scale": 100,
+      "lines": [1, 1, 1, 1, 1, 1, 1, 1],
+      "total": 12,
+      "card_ids": ["common", "rare1", "rare2", "rare3", "rare4", "rare5", "rare6", "rare7"],
+      "max_wirings": 4,
+      "target_total": 200,
+      "target_max_depth": 3
+    },
+    "expect": {"order_id": "rt-example", "outcome": "issued", "status": "open",
+               "matched_count": 8, "next_point": "pa"}
+  },
+  {
+    "action": "report-calibration-lamp",
+    "data": {"order_id": "rt-example", "report_id": "ex-r7-1", "step": 1, "point": "pa", "lamp": 0},
+    "expect": {"accepted": true, "step": 1, "point": "pa", "lamp": 0, "next_point": "q1",
+               "status": "open"}
+  },
+  {
+    "action": "report-calibration-lamp",
+    "data": {"order_id": "rt-example", "report_id": "ex-r7-2", "step": 2, "point": "q1", "lamp": 1},
+    "expect": {"accepted": true, "step": 2, "point": "q1", "lamp": 1, "next_point": "q2",
+               "status": "open"}
+  },
+  {
+    "action": "report-calibration-lamp",
+    "data": {"order_id": "rt-example", "report_id": "ex-r7-3", "step": 3, "point": "q2", "lamp": 1},
+    "expect": {"accepted": true, "step": 3, "point": "q2", "lamp": 1, "next_point": null,
+               "status": "completed", "identified_card": "rare7"}
+  },
+  {
+    "action": "report-calibration-lamp",
+    "data": {"order_id": "rt-example", "report_id": "ex-r7-3", "step": 3, "point": "q2", "lamp": 1},
+    "expect": {"report_replayed": true, "status": "completed", "identified_card": "rare7"}
+  },
+  {
+    "action": "get-calibration-retest-order",
+    "data": {"order_id": "rt-example"},
+    "expect": {"order_id": "rt-example", "status": "completed", "identified_card": "rare7",
+               "reported_count": 3, "next_point": null}
+  },
+  {
+    "action": "create-calibration-retest-order",
+    "data": {
+      "order_id": "rt-direct",
+      "scale": 1,
+      "lines": [142, 149, 149, 149, 149, 149, 149, 149],
+      "total": 1185,
+      "points": ["pa"],
+      "cards": [{"id": "C-true", "frequency": 100,
+                 "powers": [142, 149, 149, 149, 149, 149, 149, 149],
+                 "lamps": {"pa": 1}}],
+      "max_wirings": 4
+    },
+    "expect": {"order_id": "rt-direct", "outcome": "direct", "status": "completed",
+               "identified_card": "C-true", "matched_count": 1, "next_point": null}
+  },
+  {
+    "action": "create-calibration-retest-order",
+    "data": {
+      "order_id": "rt-bad-total-13",
+      "scale": 100,
+      "lines": [1, 1, 1, 1, 1, 1, 1, 1],
+      "total": 13,
+      "card_ids": ["common", "rare1", "rare2", "rare3", "rare4", "rare5", "rare6", "rare7"],
+      "max_wirings": 4
+    },
+    "error": 422
+  },
+  {
+    "action": "create-calibration-retest-order",
+    "data": {
+      "order_id": "rt-indistinguishable",
+      "scale": 1,
+      "lines": [10, 10, 10, 10, 10, 10, 10, 10],
+      "total": 80,
+      "points": ["p1", "p2"],
+      "max_wirings": 3,
+      "cards": [
+        {"id": "A", "frequency": 10, "powers": [10, 10, 10, 10, 10, 10, 10, 10],
+         "lamps": {"p1": 0, "p2": 1}},
+        {"id": "B", "frequency": 10, "powers": [10, 10, 10, 10, 10, 10, 10, 10],
+         "lamps": {"p1": 0, "p2": 1}}
+      ]
+    },
+    "error": 422
+  },
+  {
+    "action": "create-calibration-retest-order",
+    "data": {
+      "order_id": "rt-limit-small",
+      "scale": 1,
+      "lines": [10, 10, 10, 10, 10, 10, 10, 10],
+      "total": 80,
+      "points": ["p1", "p2"],
+      "max_wirings": 1,
+      "cards": [
+        {"id": "A", "frequency": 10, "powers": [10, 10, 10, 10, 10, 10, 10, 10],
+         "lamps": {"p1": 0, "p2": 0}},
+        {"id": "B", "frequency": 10, "powers": [10, 10, 10, 10, 10, 10, 10, 10],
+         "lamps": {"p1": 0, "p2": 1}},
+        {"id": "C", "frequency": 10, "powers": [10, 10, 10, 10, 10, 10, 10, 10],
+         "lamps": {"p1": 1, "p2": 0}}
+      ]
+    },
+    "error": 422
+  }
+]
