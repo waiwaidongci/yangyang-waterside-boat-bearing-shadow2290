@@ -1,0 +1,405 @@
+[
+  {
+    "action": "stage-bearing-index",
+    "data": {
+      "name": "opening-edition",
+      "baseline": "inner-band",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "inner-band",
+          "label": "inner-band public output",
+          "shaft": "stern",
+          "rpm_low": 1100,
+          "rpm_high": 1800,
+          "orders": [
+            "axial"
+          ]
+        },
+        {
+          "key": "outer-band",
+          "label": "outer-band public output",
+          "shaft": "stern",
+          "rpm_low": 1400,
+          "rpm_high": 2400,
+          "orders": [
+            "axial",
+            "lateral"
+          ]
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 1,
+      "accepted": 2
+    }
+  },
+  {
+    "action": "publish-bearing-index",
+    "data": {
+      "edition": 1,
+      "epoch": 0,
+      "at": 80
+    },
+    "expect": {
+      "edition": 1,
+      "epoch": 1
+    }
+  },
+  {
+    "action": "bind-vibration-exporter",
+    "data": {
+      "scope": "harbor-service-dock",
+      "key": "inner-band",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-bearing-bands",
+    "data": {
+      "scope": "harbor-service-dock",
+      "key": "inner-band",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 1,
+      "at": 100,
+      "payload": {
+        "total_energy": 75,
+        "bands": {
+          "axial": 60,
+          "lateral": 15
+        }
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "bind-vibration-exporter",
+    "data": {
+      "scope": "harbor-service-dock",
+      "key": "outer-band",
+      "expected_generation": 0,
+      "at": 90
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "ingest-bearing-bands",
+    "data": {
+      "scope": "harbor-service-dock",
+      "key": "outer-band",
+      "generation": 1,
+      "sequence": 1,
+      "schema": 2,
+      "at": 100,
+      "payload": {
+        "total_energy": 220,
+        "bands": {
+          "axial": 110,
+          "lateral": 90
+        },
+        "noise_floor": 20
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "search-bearing-alarms",
+    "data": {
+      "scope": "harbor-service-dock",
+      "at": 110,
+      "receipt": "result-1",
+      "shaft": "stern",
+      "wanted": [
+        "axial",
+        "lateral"
+      ],
+      "rpm": 1550,
+      "floor": 25
+    },
+    "expect": {
+      "selected": "outer-band",
+      "epoch": 1
+    }
+  },
+  {
+    "action": "record-bearing-review",
+    "data": {
+      "receipt": "result-1",
+      "event": "feedback-1",
+      "at": 112,
+      "received": 113,
+      "label": "shaft_reviewed"
+    },
+    "expect": {
+      "recorded": true,
+      "item": "outer-band"
+    }
+  },
+  {
+    "action": "ingest-bearing-bands",
+    "data": {
+      "scope": "harbor-service-dock",
+      "key": "outer-band",
+      "generation": 1,
+      "sequence": 2,
+      "schema": 2,
+      "at": 120,
+      "payload": {
+        "total_energy": 220,
+        "bands": {
+          "axial": 110,
+          "lateral": 90
+        },
+        "noise_floor": 50
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "harbor-service-dock",
+      "at": 121,
+      "receipt": "degraded",
+      "shaft": "stern",
+      "wanted": [
+        "axial",
+        "lateral"
+      ],
+      "rpm": 1550,
+      "floor": 25
+    },
+    "expect": {
+      "violations": 1,
+      "findings": [
+        {
+          "key": "outer-band",
+          "causes": [
+            "spectral_energy_residual"
+          ],
+          "generation": 1,
+          "sequence": 2,
+          "state": "fresh",
+          "observed_at": 120
+        }
+      ]
+    }
+  },
+  {
+    "action": "search-bearing-alarms",
+    "data": {
+      "scope": "harbor-service-dock",
+      "at": 121,
+      "receipt": "degraded",
+      "shaft": "stern",
+      "wanted": [
+        "axial",
+        "lateral"
+      ],
+      "rpm": 1550,
+      "floor": 25
+    },
+    "expect": {
+      "selected": "inner-band"
+    }
+  },
+  {
+    "action": "compare-receipt-inputs",
+    "data": {
+      "receipt": "result-1",
+      "at": 121
+    },
+    "expect": {
+      "repeatable_inputs": false
+    }
+  },
+  {
+    "action": "ingest-bearing-bands",
+    "data": {
+      "scope": "harbor-service-dock",
+      "key": "outer-band",
+      "generation": 1,
+      "sequence": 3,
+      "schema": 2,
+      "at": 122,
+      "payload": {
+        "total_energy": 220,
+        "bands": {
+          "axial": 110,
+          "lateral": 90
+        },
+        "noise_floor": 20
+      }
+    },
+    "expect": {
+      "recorded": "usable"
+    }
+  },
+  {
+    "action": "diagnose-current-inputs",
+    "data": {
+      "scope": "harbor-service-dock",
+      "at": 123,
+      "receipt": "recovered",
+      "shaft": "stern",
+      "wanted": [
+        "axial",
+        "lateral"
+      ],
+      "rpm": 1550,
+      "floor": 25
+    },
+    "expect": {
+      "violations": 0,
+      "findings": []
+    }
+  },
+  {
+    "action": "search-bearing-alarms",
+    "data": {
+      "scope": "harbor-service-dock",
+      "at": 123,
+      "receipt": "recovered",
+      "shaft": "stern",
+      "wanted": [
+        "axial",
+        "lateral"
+      ],
+      "rpm": 1550,
+      "floor": 25
+    },
+    "expect": {
+      "selected": "outer-band"
+    }
+  },
+  {
+    "action": "stage-bearing-index",
+    "data": {
+      "name": "afternoon-facets",
+      "baseline": "inner-band",
+      "ttl": 90,
+      "budget": 175,
+      "min_sample": 1,
+      "scope_floor": 1,
+      "holdout_bp": 0,
+      "entries": [
+        {
+          "key": "inner-band",
+          "label": "revised shaft index",
+          "shaft": "stern",
+          "rpm_low": 1100,
+          "rpm_high": 1800,
+          "orders": [
+            "axial"
+          ]
+        },
+        {
+          "key": "outer-band",
+          "label": "outer-band public output",
+          "shaft": "stern",
+          "rpm_low": 1400,
+          "rpm_high": 2400,
+          "orders": [
+            "axial",
+            "lateral"
+          ]
+        },
+        {
+          "key": "partial-row"
+        }
+      ]
+    },
+    "expect": {
+      "edition": 2
+    }
+  },
+  {
+    "action": "publish-bearing-index",
+    "data": {
+      "edition": 2,
+      "epoch": 1,
+      "at": 125
+    },
+    "error": 409
+  },
+  {
+    "action": "mirror-search-query",
+    "data": {
+      "scope": "harbor-service-dock",
+      "at": 124,
+      "receipt": "mirror-1",
+      "shaft": "stern",
+      "wanted": [
+        "axial",
+        "lateral"
+      ],
+      "rpm": 1550,
+      "floor": 25,
+      "edition": 2
+    },
+    "expect": {
+      "unsafe": false,
+      "lost": []
+    }
+  },
+  {
+    "action": "publish-bearing-index",
+    "data": {
+      "edition": 2,
+      "epoch": 1,
+      "at": 125
+    },
+    "expect": {
+      "edition": 2,
+      "epoch": 2
+    }
+  },
+  {
+    "action": "ingest-bearing-bands",
+    "data": {
+      "scope": "harbor-service-dock",
+      "key": "outer-band",
+      "generation": 1,
+      "sequence": 4,
+      "schema": 2,
+      "at": 121,
+      "payload": {
+        "total_energy": 220,
+        "bands": {
+          "axial": 110,
+          "lateral": 90
+        },
+        "noise_floor": 20
+      }
+    },
+    "error": 409
+  },
+  {
+    "action": "sample-outcomes",
+    "data": {
+      "scope": "harbor-service-dock",
+      "epoch": 1,
+      "at": 129
+    }
+  }
+]

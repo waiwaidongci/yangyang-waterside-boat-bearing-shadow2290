@@ -1,0 +1,151 @@
+@base = http://127.0.0.1:20014
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-bearing-index
+Content-Type: application/json
+
+{
+  "name": "opening-edition",
+  "baseline": "inner-band",
+  "ttl": 90,
+  "budget": 175,
+  "min_sample": 1,
+  "scope_floor": 1,
+  "holdout_bp": 0,
+  "entries": [
+    {
+      "key": "inner-band",
+      "label": "inner-band public output",
+      "shaft": "stern",
+      "rpm_low": 1100,
+      "rpm_high": 1800,
+      "orders": [
+        "axial"
+      ]
+    },
+    {
+      "key": "outer-band",
+      "label": "outer-band public output",
+      "shaft": "stern",
+      "rpm_low": 1400,
+      "rpm_high": 2400,
+      "orders": [
+        "axial",
+        "lateral"
+      ]
+    },
+    {
+      "key": "partial-row"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/publish-bearing-index
+Content-Type: application/json
+
+{
+  "edition": 1,
+  "epoch": 0,
+  "at": 80
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/bind-vibration-exporter
+Content-Type: application/json
+
+{
+  "scope": "harbor-service-dock",
+  "key": "inner-band",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/ingest-bearing-bands
+Content-Type: application/json
+
+{
+  "scope": "harbor-service-dock",
+  "key": "inner-band",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 1,
+  "at": 100,
+  "payload": {
+    "total_energy": 75,
+    "bands": {
+      "axial": 60,
+      "lateral": 15
+    }
+  }
+}
+
+###
+
+# 5. Expected HTTP 200
+POST {{base}}/v1/actions/bind-vibration-exporter
+Content-Type: application/json
+
+{
+  "scope": "harbor-service-dock",
+  "key": "outer-band",
+  "expected_generation": 0,
+  "at": 90
+}
+
+###
+
+# 6. Expected HTTP 200
+POST {{base}}/v1/actions/ingest-bearing-bands
+Content-Type: application/json
+
+{
+  "scope": "harbor-service-dock",
+  "key": "outer-band",
+  "generation": 1,
+  "sequence": 1,
+  "schema": 2,
+  "at": 100,
+  "payload": {
+    "total_energy": 220,
+    "bands": {
+      "axial": 110,
+      "lateral": 90
+    },
+    "noise_floor": 20
+  }
+}
+
+###
+
+# 7. Expected HTTP 200
+POST {{base}}/v1/actions/search-bearing-alarms
+Content-Type: application/json
+
+{
+  "scope": "harbor-service-dock",
+  "at": 110,
+  "receipt": "result-1",
+  "shaft": "stern",
+  "wanted": [
+    "axial",
+    "lateral"
+  ],
+  "rpm": 1550,
+  "floor": 25
+}
